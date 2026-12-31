@@ -24,11 +24,6 @@
     <label>Pairing code
       <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste the code you were sent" required></label>
     <button type="button" class="link" id="newCode">I’m first – make a new code</button>
-    <details><summary>Advanced</summary>
-      <label>Message server
-        <input id="server" type="url" autocomplete="off"></label>
-      <small>Both phones must use the same one.</small>
-    </details>
     <p class="error" id="setupError" role="alert"></p>
     <button class="primary">Connect</button>
   </form>
@@ -56,6 +51,7 @@
     <button class="link" id="leave">Change pairing</button>
   </footer>
 </main>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

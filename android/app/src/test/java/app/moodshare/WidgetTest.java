@@ -35,9 +35,9 @@ public class WidgetTest {
         return new JSONObject().put("code", "ABCDEFGHJKLMNPQRSTUV").put("id", id).put("name", name).put("server", "https://example.invalid");
     }
 
-    /** feed.ndjson is real server output holding a mood encrypted by docs/app.js. */
+    /** feed.json is real server output holding a mood encrypted by docs/app.js. */
     private static String feed() throws Exception {
-        try (InputStream in = WidgetTest.class.getResourceAsStream("/feed.ndjson")) {
+        try (InputStream in = WidgetTest.class.getResourceAsStream("/feed.json")) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
@@ -53,7 +53,8 @@ public class WidgetTest {
 
     @Test public void ignoresOwnMoodsAndWrongCode() throws Exception {
         assertNull(Feed.latest(feed(), pair("ME", "maya")));
-        assertNull(Feed.latest(feed() + "junk\n", pair("ME", "Sam").put("code", "WRONG")));
+        assertNull(Feed.latest(feed(), pair("ME", "Sam").put("code", "WRONG")));
+        assertNull(Feed.latest("null", pair("ME", "Sam")));
     }
 
     @Test public void widgetShowsMood() throws Exception {

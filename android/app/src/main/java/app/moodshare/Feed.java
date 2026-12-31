@@ -13,6 +13,7 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Iterator;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
@@ -24,7 +25,7 @@ final class Feed {
 
     /** Returns the newest partner mood on the server, or null if there is none. */
     static JSONObject fetch(JSONObject pair) throws IOException, JSONException, GeneralSecurityException {
-        String url = pair.getString("server") + "/" + topic(pair.getString("code")) + "/json?poll=1&since=all";
+        String url = pair.getString("server") + "/rooms/" + topic(pair.getString("code")) + ".json";
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(15000);
@@ -42,21 +43,22 @@ final class Feed {
         }
     }
 
-    static JSONObject latest(String lines, JSONObject pair) throws JSONException, GeneralSecurityException {
+    static JSONObject latest(String body, JSONObject pair) throws JSONException, GeneralSecurityException {
+        if (body.trim().equals("null")) return null; // nobody has shared anything yet
         SecretKeySpec key = new SecretKeySpec(hash("mood-key:" + pair.getString("code")), "AES");
-        JSONObject latest = null;
-        for (String line : lines.split("\n")) {
+        JSONObject people = new JSONObject(body), latest = null;
+        for (Iterator<String> ids = people.keys(); ids.hasNext(); ) {
+            String id = ids.next();
+            if (id.equals(pair.getString("id"))) continue;
             try {
-                JSONObject event = new JSONObject(line);
-                if (!"message".equals(event.getString("event"))) continue;
-                long time = event.getLong("time");
+                JSONObject entry = people.getJSONObject(id);
+                long time = entry.getLong("t") / 1000;
                 if (latest != null && time < latest.getLong("time")) continue;
-                JSONObject mood = new JSONObject(decrypt(event.getString("message"), key));
-                if (mood.getString("from").equals(pair.getString("id"))) continue;
+                JSONObject mood = new JSONObject(decrypt(entry.getString("m"), key));
                 if (mood.getString("name").trim().equalsIgnoreCase(pair.getString("name").trim())) continue;
                 latest = mood.put("time", time);
             } catch (JSONException | GeneralSecurityException | IllegalArgumentException e) {
-                // Blank line, or not one of our messages.
+                // Not one of our messages.
             }
         }
         return latest;

@@ -1,8 +1,7 @@
 'use strict';
-// Moods travel through an ntfy server as end-to-end encrypted messages.
-// The pairing code produces both the (secret) topic name and the key, so
+// Each person's latest mood is stored, encrypted, in a Firebase Realtime Database.
+// The pairing code produces both the (secret) room name and the key, so
 // android/.../Feed.java must derive and decrypt in exactly the same way.
-const DEFAULT_SERVER = 'https://ntfy.sh';
 const POLL_MS = 20000;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_LENGTH = 20;
@@ -44,7 +43,7 @@ async function unseal(text) {
 async function request(path, options) {
   const abort = new AbortController(), limit = setTimeout(() => abort.abort(), 15000);
   try {
-    const res = await fetch(pair.server + '/' + channel.topic + path, { cache: 'no-store', signal: abort.signal, ...options });
+    const res = await fetch(SERVER + '/rooms/' + channel.topic + path, { cache: 'no-store', signal: abort.signal, ...options });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return await res.text();
   } finally {
@@ -54,16 +53,16 @@ async function request(path, options) {
 
 async function refresh() {
   if (!pair) return;
-  const text = await request('/json?poll=1&since=all');
+  const people = JSON.parse(await request('.json')) || {};
   let latest = JSON.parse(localStorage.getItem('partner') || 'null');
-  for (const line of text.split('\n')) {
+  for (const [id, entry] of Object.entries(people)) {
+    const time = Math.floor(entry.t / 1000);
+    if (id === pair.id || (latest && time < latest.time)) continue;
     try {
-      const event = JSON.parse(line);
-      if (event.event !== 'message' || (latest && event.time < latest.time)) continue;
-      const mood = await unseal(event.message);
-      if (mood.from === pair.id || sameName(mood.name, pair.name)) continue;
-      latest = { name: mood.name, emoji: mood.emoji, label: mood.label, note: mood.note, time: event.time };
-    } catch { /* blank line, or not one of our messages */ }
+      const mood = await unseal(entry.m);
+      if (sameName(mood.name, pair.name)) continue; // this person's earlier setup
+      latest = { name: mood.name, emoji: mood.emoji, label: mood.label, note: mood.note, time };
+    } catch { /* not one of our messages */ }
   }
   if (!latest) return;
   localStorage.setItem('partner', JSON.stringify(latest));
@@ -110,12 +109,11 @@ async function start() {
   $('setup').hidden = !!pair;
   $('home').hidden = !pair;
   if (!pair) {
-    $('server').value = DEFAULT_SERVER;
     $('iosHint').hidden = !(/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone);
     return;
   }
   channel = await openChannel(pair.code);
-  native?.pair(JSON.stringify(pair));
+  native?.pair(JSON.stringify({ ...pair, server: SERVER }));
   $('addWidget').hidden = !native?.canAddWidget();
   showPartner();
   poll();
@@ -136,11 +134,10 @@ $('newCode').onclick = () => { $('code').value = prettyCode(randomString(CODE_LE
 $('setupForm').onsubmit = e => {
   e.preventDefault();
   const code = cleanCode($('code').value), name = $('name').value.trim();
-  const server = $('server').value.trim().replace(/\/+$/, '') || DEFAULT_SERVER;
   if (!name) return void ($('setupError').textContent = 'Enter your name.');
   if (code.length !== CODE_LENGTH) return void ($('setupError').textContent = `That code should have ${CODE_LENGTH} letters and numbers.`);
   $('setupError').textContent = '';
-  pair = { code, name, server, id: randomString(12) };
+  pair = { code, name, id: randomString(12) };
   localStorage.setItem('pair', JSON.stringify(pair));
   start();
 };
@@ -177,7 +174,8 @@ $('moodForm').onsubmit = async e => {
   $('send').disabled = true;
   setStatus('Sharing…');
   try {
-    await request('', { method: 'POST', body: await seal({ from: pair.id, name: pair.name, ...picked, note: $('note').value.trim() }) });
+    const m = await seal({ name: pair.name, ...picked, note: $('note').value.trim() });
+    await request('/' + pair.id + '.json', { method: 'PUT', body: JSON.stringify({ m, t: { '.sv': 'timestamp' } }) });
     $('note').value = '';
     setStatus(`Shared: ${picked.emoji} ${picked.label}`);
   } catch {

@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^mood-[0-9a-f]{32}$/)",
+        "$person": {
+          ".write": "$room.matches(/^mood-[0-9a-f]{32}$/) && newData.exists()",
+          ".validate": "$person.matches(/^[A-Z0-9]{12}$/) && newData.hasChildren(['m', 't'])",
+          "m": { ".validate": "newData.isString() && newData.val().length < 2000" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

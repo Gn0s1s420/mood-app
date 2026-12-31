@@ -7,7 +7,9 @@ Two people share how they feel. On Android the partner's mood shows in a home sc
 
 ## How moods travel
 
-Each mood is encrypted on the phone (AES-256-GCM) and passed through [ntfy.sh](https://ntfy.sh), a free public message service. Only someone with the pairing code can find or read the messages, so treat the code like a password. ntfy.sh keeps messages for about 12 hours; the last mood received stays on the phone after that. A different ntfy server can be set under "Advanced" when pairing.
+Each mood is encrypted on the phone (AES-256-GCM) and stored in your own free Firebase Realtime Database, whose address is in `docs/config.js`. Only each person's latest mood is kept. Only someone with the pairing code can find or read it, so treat the code like a password. `database.rules.json` holds the access rules to paste into the Firebase console.
+
+After changing `docs/config.js`, rebuild the Android app too: it contains a copy.
 
 ## iPhone hosting
 
