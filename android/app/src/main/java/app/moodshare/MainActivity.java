@@ -1,12 +1,16 @@
 package app.moodshare;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
@@ -94,10 +98,12 @@ public class MainActivity extends Activity {
             Store.savePair(MainActivity.this, new JSONObject(json));
             MoodWidget.render(MainActivity.this);
             RefreshJob.schedule(MainActivity.this);
+            LiveService.start(MainActivity.this);
         }
 
         @JavascriptInterface public void unpair() {
             RefreshJob.cancel(MainActivity.this);
+            LiveService.stop(MainActivity.this);
             Store.clear(MainActivity.this);
             MoodWidget.render(MainActivity.this);
         }
@@ -112,6 +118,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void share(String text) {
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, text), "Send pairing code"));
+        }
+
+        /** True while battery saving may still cut off live updates. */
+        @JavascriptInterface public boolean batteryLimited() {
+            return !getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+        }
+
+        @SuppressLint("BatteryLife") // not a Play Store app, and instant updates are its purpose
+        @JavascriptInterface public void allowBackground() {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
         }
 
         @JavascriptInterface public boolean canAddWidget() {

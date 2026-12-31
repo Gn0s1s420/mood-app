@@ -3,7 +3,7 @@
 Two people share how they feel. On Android the partner's mood shows in a home screen widget.
 
 - `docs/` – the web app. iPhone users open it in Safari and add it to their home screen. The Android app contains the same files.
-- `android/` – the Android app (Android 10 or newer): shows `docs/`, plus the widget and a background check about every 15 minutes.
+- `android/` – the Android app (Android 10 or newer): shows `docs/`, plus the widget, a live connection that updates it at once, and a backup check about every 15 minutes.
 
 ## How moods travel
 

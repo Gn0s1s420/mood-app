@@ -1,6 +1,7 @@
 package app.moodshare;
 
 import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.job.JobScheduler;
 import android.content.Context;
@@ -17,6 +18,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
@@ -101,5 +103,15 @@ public class WidgetTest {
         assertEquals(2, c.getSystemService(JobScheduler.class).getAllPendingJobs().size());
         RefreshJob.cancel(c);
         assertEquals(0, c.getSystemService(JobScheduler.class).getAllPendingJobs().size());
+    }
+
+    @Test public void liveUpdatesRunOnlyWhilePaired() throws Exception {
+        LiveService idle = Robolectric.buildService(LiveService.class).create().startCommand(0, 1).get();
+        assertTrue(shadowOf(idle).isStoppedBySelf());
+        Store.savePair(c, pair("ME", "Sam"));
+        ServiceController<LiveService> live = Robolectric.buildService(LiveService.class).create().startCommand(0, 1);
+        assertFalse(shadowOf(live.get()).isStoppedBySelf());
+        assertNotNull(shadowOf(live.get()).getLastForegroundNotification());
+        live.destroy();
     }
 }

@@ -89,6 +89,7 @@ function showPartner() {
 
 async function poll() {
   clearTimeout(timer);
+  $('battery').hidden = !native?.batteryLimited();
   if (!pair || document.hidden) return;
   try {
     await refresh();
@@ -152,6 +153,7 @@ $('leave').onclick = () => {
 };
 $('showCode').onclick = $('invite').onclick = shareCode;
 $('addWidget').onclick = () => native.addWidget();
+$('allowBackground').onclick = () => native.allowBackground();
 
 for (const [emoji, label] of MOODS) {
   const b = document.createElement('button');

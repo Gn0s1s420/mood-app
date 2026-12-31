@@ -3,9 +3,11 @@ package app.moodshare;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -25,11 +27,7 @@ final class Feed {
 
     /** Returns the newest partner mood on the server, or null if there is none. */
     static JSONObject fetch(JSONObject pair) throws IOException, JSONException, GeneralSecurityException {
-        String url = pair.getString("server") + "/rooms/" + topic(pair.getString("code")) + ".json";
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(15000);
-        c.setUseCaches(false);
+        HttpURLConnection c = open(pair);
         try {
             if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -41,6 +39,38 @@ final class Feed {
         } finally {
             c.disconnect();
         }
+    }
+
+    interface Listener {
+        boolean onMessage(boolean changed) throws Exception;
+    }
+
+    /** Reports messages from the server's event stream until it closes, fails or the listener returns false. */
+    static void watch(JSONObject pair, Listener listener) throws Exception {
+        HttpURLConnection c = open(pair);
+        c.setRequestProperty("Accept", "text/event-stream");
+        c.setReadTimeout(75000); // the server sends a keep-alive every 30 seconds
+        try {
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            BufferedReader in = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8));
+            for (String line; (line = in.readLine()) != null; ) {
+                if (!line.startsWith("event:")) continue;
+                String event = line.substring(6).trim();
+                if (event.equals("cancel") || event.equals("auth_revoked")) return;
+                if (!listener.onMessage(event.equals("put") || event.equals("patch"))) return;
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static HttpURLConnection open(JSONObject pair) throws IOException, JSONException, GeneralSecurityException {
+        String url = pair.getString("server") + "/rooms/" + topic(pair.getString("code")) + ".json";
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(15000);
+        c.setUseCaches(false);
+        return c;
     }
 
     static JSONObject latest(String body, JSONObject pair) throws JSONException, GeneralSecurityException {

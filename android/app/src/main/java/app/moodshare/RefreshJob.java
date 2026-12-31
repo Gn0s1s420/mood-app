@@ -31,6 +31,7 @@ public class RefreshJob extends JobService {
     @Override public boolean onStartJob(JobParameters params) {
         JSONObject pair = Store.pair(this);
         if (pair == null) return false;
+        LiveService.start(this); // in case the phone stopped it
         new Thread(() -> {
             boolean failed = false;
             try {
