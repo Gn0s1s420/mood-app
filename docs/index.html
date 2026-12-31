@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mood</title>
+<meta name="theme-color" content="#fff3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211a1e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mood">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="setup" hidden>
+  <h1>Share your mood</h1>
+  <p class="hint" id="iosHint" hidden><b>On iPhone, do this first:</b> tap Safari’s Share button, choose <b>Add to Home Screen</b>, then open Mood from the new icon and set it up there.</p>
+  <form id="setupForm">
+    <label>Your name
+      <input id="name" maxlength="24" autocomplete="given-name" required></label>
+    <label>Pairing code
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste the code you were sent" required></label>
+    <button type="button" class="link" id="newCode">I’m first – make a new code</button>
+    <details><summary>Advanced</summary>
+      <label>Message server
+        <input id="server" type="url" autocomplete="off"></label>
+      <small>Both phones must use the same one.</small>
+    </details>
+    <p class="error" id="setupError" role="alert"></p>
+    <button class="primary">Connect</button>
+  </form>
+</main>
+
+<main id="home" hidden>
+  <section id="partner" aria-live="polite">
+    <div class="face" id="pEmoji"></div>
+    <div class="who" id="pWho"></div>
+    <div class="label" id="pLabel"></div>
+    <div class="note" id="pNote"></div>
+    <div class="time" id="pTime"></div>
+    <button class="secondary" id="invite" hidden>Send the pairing code</button>
+  </section>
+  <form id="moodForm">
+    <h2>How are you feeling?</h2>
+    <div id="moods" role="group" aria-label="Moods"></div>
+    <input id="note" maxlength="80" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off">
+    <button class="primary" id="send" disabled>Share my mood</button>
+    <p id="status" role="status"></p>
+  </form>
+  <footer>
+    <button class="link" id="addWidget" hidden>Add widget to home screen</button>
+    <button class="link" id="showCode">Send pairing code</button>
+    <button class="link" id="leave">Change pairing</button>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

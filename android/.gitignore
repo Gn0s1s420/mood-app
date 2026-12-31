@@ -1,0 +1,4 @@
+signing/
+.gradle/
+build/
+local.properties

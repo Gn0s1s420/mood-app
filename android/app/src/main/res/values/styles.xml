@@ -1,0 +1,14 @@
+<resources>
+    <color name="bg">#FFF3EA</color><color name="card">#FFF3EA</color><color name="ink">#3A2530</color><color name="soft">#7D6470</color>
+    <color name="icon_bg">#C2375F</color><bool name="light">true</bool>
+    <style name="Theme.Mood" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">@bool/light</item><item name="android:windowLightNavigationBar">@bool/light</item>
+    </style>
+    <style name="WidgetText">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item><item name="android:ellipsize">end</item><item name="android:includeFontPadding">false</item>
+    </style>
+</resources>

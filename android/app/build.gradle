@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+def keyFile = rootProject.file('signing/mood.jks')
+
+android {
+    namespace 'app.moodshare'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.moodshare'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    buildFeatures { buildConfig true }
+    sourceSets { main { assets.srcDirs = [rootProject.file('../docs')] } }
+    signingConfigs {
+        // Self-signed key for installing directly on your own phones. Keep signing/ private.
+        release {
+            if (keyFile.exists()) {
+                storeFile keyFile
+                storePassword rootProject.file('signing/password.txt').text.trim()
+                keyAlias 'mood'
+                keyPassword storePassword
+            }
+        }
+    }
+    buildTypes { release { if (keyFile.exists()) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+android.testOptions.unitTests.includeAndroidResources = true
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

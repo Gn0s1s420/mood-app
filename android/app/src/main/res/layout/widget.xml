@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center" android:padding="8dp" android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/who" style="@style/WidgetText" android:textSize="12sp" android:maxLines="1" android:textColor="@color/soft" />
+    <TextView android:id="@+id/emoji" style="@style/WidgetText" android:textSize="36dp" android:textColor="@color/ink" />
+    <TextView android:id="@+id/label" style="@style/WidgetText" android:textSize="16sp" android:maxLines="1" android:textStyle="bold" android:textColor="@color/ink" />
+    <TextView android:id="@+id/note" style="@style/WidgetText" android:textSize="12sp" android:maxLines="2" android:textColor="@color/ink" />
+</LinearLayout>

@@ -1,0 +1,3 @@
+<resources>
+    <color name="bg">#211A1E</color><color name="card">#2F262B</color><color name="ink">#FBEEF2</color><color name="soft">#C2ABB5</color><bool name="light">false</bool>
+</resources>
